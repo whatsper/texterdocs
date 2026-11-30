@@ -61,6 +61,9 @@ export default function OnboardAiBotTool(): ReactNode {
   const [businessPhone, setBusinessPhone] = useState('');
   const [apiToken, setApiToken] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [notes, setNotes] = useState('');
   const [activate, setActivate] = useState<ActivateChoice>('True');
   const [files, setFiles] = useState<File[]>([]);
 
@@ -126,6 +129,9 @@ export default function OnboardAiBotTool(): ReactNode {
     fd.append('Business Phone Number', businessPhone.trim());
     fd.append('API Token', apiToken.trim());
     fd.append('Admin Email', adminEmail.trim());
+    fd.append('Contact Name', contactName.trim());
+    fd.append('Contact Phone', contactPhone.trim());
+    fd.append('Notes', notes.trim());
     fd.append('Activate', activate);
     for (const f of files) {
       fd.append('Knowledge Base Files', f, f.name);
@@ -183,6 +189,9 @@ export default function OnboardAiBotTool(): ReactNode {
     businessPhone,
     apiToken,
     adminEmail,
+    contactName,
+    contactPhone,
+    notes,
     activate,
     files,
   ]);
@@ -193,8 +202,9 @@ export default function OnboardAiBotTool(): ReactNode {
         Provisions a new AI customer end-to-end: creates the OpenAI vector store,
         database customer + AI config rows, the Google Drive folder tree (knowledge
         base / reports / system prompt), copies default templates, optionally
-        shares the root folder with an admin, and finally imports the default
-        scenarios into the customer's Texter inbox.
+        shares the root folder with an admin, imports the default scenarios into
+        the customer's Texter inbox, and finally adds the customer to the AI
+        customers sheet with the status <strong>Testing</strong>.
       </p>
 
       {!webhookConfigured ? (
@@ -329,6 +339,82 @@ export default function OnboardAiBotTool(): ReactNode {
             placeholder="someone@example.com"
             value={adminEmail}
             onChange={(e) => setAdminEmail(e.target.value)}
+            disabled={submitting}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="oai-contact-name">
+            Contact Name <span className={styles.optional}>(optional)</span>
+            <HelpIcon
+              tip={
+                <>
+                  The customer's contact person. Saved in the AI customers sheet,
+                  in the <strong>שם איש קשר</strong> column of the new row.
+                </>
+              }
+              label="Contact name help"
+            />
+          </label>
+          <input
+            id="oai-contact-name"
+            className={styles.input}
+            autoComplete="off"
+            dir="auto"
+            placeholder="e.g. Dana"
+            value={contactName}
+            onChange={(e) => setContactName(e.target.value)}
+            disabled={submitting}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="oai-contact-phone">
+            Contact Phone <span className={styles.optional}>(optional)</span>
+            <HelpIcon
+              tip={
+                <>
+                  The contact person's phone number. Saved in the AI customers
+                  sheet, in the <strong>טלפון/מייל איש קשר</strong> column of the
+                  new row.
+                </>
+              }
+              label="Contact phone help"
+            />
+          </label>
+          <input
+            id="oai-contact-phone"
+            type="tel"
+            className={styles.input}
+            autoComplete="off"
+            placeholder="e.g. 0501234567"
+            value={contactPhone}
+            onChange={(e) => setContactPhone(e.target.value)}
+            disabled={submitting}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="oai-notes">
+            Notes <span className={styles.optional}>(optional)</span>
+            <HelpIcon
+              tip={
+                <>
+                  Anything worth remembering about this customer. Saved in the AI
+                  customers sheet, in the <strong>הערות</strong> column of the new
+                  row.
+                </>
+              }
+              label="Notes help"
+            />
+          </label>
+          <textarea
+            id="oai-notes"
+            className={clsx(styles.textarea, styles.notes)}
+            dir="auto"
+            rows={3}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
           />
         </div>

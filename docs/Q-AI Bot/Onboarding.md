@@ -23,6 +23,7 @@ A single run creates:
 | **A cloned default prompt** | A copy of the **Generic System Prompt** document, with the business name and phone filled in, ready to edit. |
 | **A cloned evaluation report** | A copy of the **Generic Response Evaluation Report** sheet, used later to review answer quality. |
 | **Scenario import** | The Q-AI scenarios that drive the conversation lifecycle are imported into the project's Texter environment. |
+| **A customers sheet row** | A new row in the AI customers sheet with the project id, the status **Testing**, today's date, and the optional contact details and notes. |
 
 ---
 
@@ -34,6 +35,11 @@ You supply a small set of details. Have these ready before you start:
 - **Business name and phone**: used to personalize the cloned system prompt and the evaluation report.
 - **An admin email**: the project owner is given access to the new Drive folder so they can manage their own knowledge files.
 - **Initial knowledge files**: the first documents that describe the business (FAQs, price lists, service descriptions, and so on). These seed the project's knowledge base.
+- **Contact name, contact phone and notes** (optional): copied into the project's row in the AI customers sheet.
+
+:::tip[Production status comes from the sheet]
+A daily sync reads the AI customers sheet. A project whose status is **Production** or **Us** is marked as production in the configuration database; any other status marks it as not production. To move a project to production, change its status in the sheet.
+:::
 
 :::info[The configuration is a starting point]
 Onboarding gives the project sensible defaults. Fine-tuning (the prompt wording, the response behavior, and per-project options) happens afterward. See [Per-Project Settings](/docs/q-ai-bot/per-project-settings) to adjust the configuration, and the [Knowledge Base](/docs/q-ai-bot/knowledge-base) pages to add more material later.
