@@ -2075,6 +2075,70 @@ export const SCENARIOS: Scenario[] = [
       options: {unorderedActions: false},
     },
   },
+  {
+    id: 'assign-agent-single-department-on-pending',
+    name: "Assign Agent's Single Department on Pending",
+    tags: ['on-pending', 'assign-chat'],
+    triggerEvents: ['domain.chat.pending'],
+    description:
+      "When a chat is moved to an agent, and that agent is a member of **exactly one** department, the chat moves to that department too. The agent stays assigned. Chats with an agent in no department or in two or more departments are not changed, and chats already in the agent's department are skipped.",
+    configuration: [],
+    json: {
+      version: 'v1',
+      name: "Assign agent's single department on pending",
+      description:
+        'When a chat becomes pending with an agent who is a member of exactly one department, and the chat is not in that department, move the chat to it and keep the agent.',
+      triggerEvents: ['domain.chat.pending'],
+      loaders: {
+        beforeConditions: [
+          {
+            name: 'departmentList',
+            alias: 'deps',
+            params: {
+              agentUid: '%agent:id|toString%',
+              limit: 2,
+            },
+            confidentialData: false,
+          },
+        ],
+      },
+      conditions: [
+        [
+          {
+            name: 'arrayIncludes',
+            params: {
+              array: '%deps:_id%',
+              values: ['%department:id%'],
+              condType: 'NOT includes any',
+            },
+            confidentialData: false,
+          },
+          {
+            name: 'compare',
+            params: {
+              value: '%deps:length%',
+              comparison: 'Equal',
+              compareTo: 1,
+            },
+            confidentialData: false,
+          },
+        ],
+      ],
+      actions: [
+        {
+          name: 'chatAssign',
+          params: {
+            chatId: '%chat:_id%',
+            agent: '%agent:id%',
+            departmentId: '%deps:departments.0._id%',
+            status: 'Pending',
+          },
+          confidentialData: false,
+        },
+      ],
+      options: {unorderedActions: false},
+    },
+  },
 
   // ── SLA scenarios ───────────────────────────────────────────────────────────
   {
