@@ -5,7 +5,7 @@ sidebar_position: 5
 # Delete Data
 
 ### What does it do?
-Removes a single document from the customer-scoped data store by `collection` + `key`. If the row doesn't exist or is already expired, the node routes to `on_failure`.
+Removes a single record from the customer-scoped data store by `collection` + `key`.
 ___
 ## 1. Syntax
 ```yaml
@@ -29,17 +29,18 @@ ___
 - `on_complete` next node after the delete succeeds
 
 ### optional params
-- `on_failure` fallback node — used when the row doesn't exist or is already expired
+- `params.ignoreNotFound` optional boolean (default `false`). Set it to `true` to continue to `on_complete` if the record is missing or expired.
+- `on_failure` fallback node for errors. By default, a missing or expired record raises an error. If `on_failure` is omitted, the bot uses `on_complete` as the fallback.
 - `department` assigns the chat to a department
 - `agent` assigns the chat to a specific agent (email address or CRM ID as defined in the Texter agents manager)
 
 ___
 ## 2. Output
 
-On success, stored at `%state:node.<node_name>%`:
-```json
-{ "deleted": true }
-```
+On success, the node stores a result at `%state:node.<node_name>%`.
+
+- `{ "deleted": true }` if the node deleted the record.
+- `{ "deleted": false }` if `ignoreNotFound` is `true` and the record is missing or expired.
 
 ___
 ## 3. Examples
@@ -70,29 +71,10 @@ ___
     on_failure: draft_not_found
 ```
 
-### Safely delete only if the record exists (cleanup at start)
-When you clean a record at the start of a bot run (e.g. removing a chat from a follow-up campaign once the customer finally replies), guard the `delete` with a [`get`](./Get%20Data) plus a [`matchExpression`](../System/Match%20Expression) existence check, so `delete` is only reached when the row is actually there:
+### Remove a follow-up record when the customer replies
+Use `ignoreNotFound: true` to continue the bot flow even if the follow-up record is already missing or expired.
 
 ```yaml
-  check_record:
-    type: func
-    func_type: dataStorage
-    func_id: get
-    params:
-      collection: passive_marketing_chats
-      key: "%chat:_id|toString%"
-    on_complete: record_exists
-
-  record_exists:
-    type: func
-    func_type: system
-    func_id: matchExpression
-    params:
-      expression: "exists(entry)"
-      entry: "%state:node.check_record%"
-    on_complete: delete_record
-    on_failure: continue_normally
-
   delete_record:
     type: func
     func_type: dataStorage
@@ -100,11 +82,9 @@ When you clean a record at the start of a bot run (e.g. removing a chat from a f
     params:
       collection: passive_marketing_chats
       key: "%chat:_id|toString%"
+      ignoreNotFound: true
     on_complete: continue_normally
+    on_failure: handle_cleanup_error
 ```
 
-Calling `delete` on a missing or expired row raises an error, and without an `on_failure` that error leaves the bot **stuck** on the node. The existence check above avoids calling `delete` at all when there is nothing to remove. Note the `%chat:_id|toString%` key: the chat `_id` is a Mongo ObjectId and must be passed through `|toString` (see [Overview](./Overview)).
-
-:::tip
-Always set `on_failure` — `delete` raises an error when the row is missing or expired. If you don't care about that case (e.g. you just want to make sure it's gone), point `on_failure` at the same node as `on_complete`.
-:::
+Other errors still route to `on_failure` when configured. Use `|toString` to convert the chat's Mongo ObjectId to a string key. See [Overview](./Overview).
