@@ -201,13 +201,14 @@ ___
 
 ## messages
 
-Query messages from the current conversation. Two methods are available: `latest` and `botSession`. Both **always return an array** — even for a single message, you must use `.0` to access the first element.
+Query messages from the current conversation. Three methods are available: `latest`, `lastConversation` and `botSession`. All of them **always return an array** — even for a single message, you must use `.0` to access the first element.
 
 ### Methods
 
 | Method | Description |
 |--------|-------------|
 | `messages:latest(...)` | Get the most recent messages from the entire conversation |
+| `messages:lastConversation(...)` | Get the messages of the last conversation only, from the previous resolve onward |
 | `messages:botSession(...)` | Get all messages from a specific bot session |
 
 ___
@@ -226,6 +227,52 @@ ___
 | `order` | No | `-1` | Sort order | `1` = ascending (oldest first), `-1` = descending (newest first) |
 | `direction` | No | `"any"` | Filter by direction | `"in"` = incoming only, `"out"` = outgoing only, `"any"` = both |
 | `type` | No | — | Filter by message content type | `"text"`, `"media"`, `"postback"`, `"contacts"`, `"location"`, `"buttons"`, `"list"`, `"special"` |
+
+___
+
+### `messages:lastConversation`
+
+Returns the messages of the last conversation in the chat. A conversation starts after a chat is resolved, so older conversations with the same contact are left out. Useful for summarizing a conversation or sending it to a CRM when the chat is resolved.
+
+```
+%messages:lastConversation%
+%messages:lastConversation(count, order, direction, type)%
+```
+
+Which messages are returned depends on the chat status:
+
+| Chat status | Messages returned |
+|-------------|-------------------|
+| Open (bot, pending or assigned) | Every message after the latest resolve |
+| Resolved | Every message between the two latest resolves, including the resolve message itself |
+| Never resolved | The whole chat history |
+
+The resolved case is what a scenario triggered on "chat resolved" sees: the conversation that was just resolved.
+
+#### Arguments
+
+The arguments are the same as `messages:latest`, but all of them are optional and the defaults differ.
+
+| Argument | Required | Default | Description | Values |
+|----------|----------|---------|-------------|--------|
+| `count` | No | `1000` | Maximum number of messages to return (1–1000). When the conversation is longer, the most recent messages are kept | Any integer |
+| `order` | No | `1` | Sort order | `1` = ascending (oldest first), `-1` = descending (newest first) |
+| `direction` | No | `"any"` | Filter by direction | `"in"` = incoming only, `"out"` = outgoing only, `"any"` = both |
+| `type` | No | — | Filter by message content type | `"text"`, `"media"`, `"postback"`, `"contacts"`, `"location"`, `"buttons"`, `"list"`, `"special"` |
+
+System messages are excluded.
+
+#### Examples
+
+```yaml
+# All messages of the last conversation, oldest first
+value: "%messages:lastConversation%"
+```
+
+```yaml
+# Only the customer's text messages of the last conversation, joined into one string
+value: '%messages:lastConversation(1000, 1, "in", "text")|column("text")|join("\n")%'
+```
 
 ___
 
@@ -266,7 +313,7 @@ You **cannot** pass a `%...%` expression as an argument inside another `%...%`. 
 
 ### Return value — always an array
 
-Both `messages:latest(...)` and `messages:botSession(...)` **always return an array of message objects**, even when only 1 message matches. This means:
+`messages:latest(...)`, `messages:lastConversation(...)` and `messages:botSession(...)` **always return an array of message objects**, even when only 1 message matches. This means:
 
 - To access a field on a single message, you must index into the array first
 - After storing the result with `storeValue`, access fields using `.0.fieldName` for the first element
