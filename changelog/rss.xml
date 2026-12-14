@@ -4,10 +4,24 @@
         <title>Texter Docs Blog</title>
         <link>https://docs.texterchat.com/changelog</link>
         <description>Texter Docs Blog</description>
-        <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 14 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[Last Conversation Messages]]></title>
+            <link>https://docs.texterchat.com/changelog/2026/12/14/messages-last-conversation</link>
+            <guid>https://docs.texterchat.com/changelog/2026/12/14/messages-last-conversation</guid>
+            <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Bots and scenarios can now load only the messages of the last conversation, without older history from the same contact.]]></description>
+            <content:encoded><![CDATA[<p>Bots and scenarios can now load only the messages of the last conversation, without older history from the same contact.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="added">Added<a href="https://docs.texterchat.com/changelog/2026/12/14/messages-last-conversation#added" class="hash-link" aria-label="Direct link to Added" title="Direct link to Added">​</a></h2>
+<ul>
+<li><strong><code>messages:lastConversation</code></strong>: returns the messages since the previous resolve. A scenario on "chat resolved" gets the conversation that was just resolved, for example to summarize it or send it to a CRM. <a href="https://docs.texterchat.com/docs/YAML/Data%20Injection/Providers#messageslastconversation">Messages provider</a></li>
+</ul>]]></content:encoded>
+            <category>docs</category>
+            <category>yaml</category>
+        </item>
         <item>
             <title><![CDATA[Data Storage Delete Option]]></title>
             <link>https://docs.texterchat.com/changelog/2026/12/09/data-storage-delete</link>
@@ -387,21 +401,6 @@
             <category>feature</category>
             <category>docs</category>
             <category>yaml</category>
-            <category>site</category>
-        </item>
-        <item>
-            <title><![CDATA[Template JSON import in Tools]]></title>
-            <link>https://docs.texterchat.com/changelog/2026/05/14/template-json-import</link>
-            <guid>https://docs.texterchat.com/changelog/2026/05/14/template-json-import</guid>
-            <pubDate>Thu, 14 May 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[A new in-browser flow under Bot documentation → Tools uploads provider template JSON and runs create → localizations → submit against the Texter API v2 from your machine.]]></description>
-            <content:encoded><![CDATA[<p>A new in-browser flow under <strong>Bot documentation → Tools</strong> uploads provider template JSON and runs create → localizations → submit against the Texter API v2 from your machine.</p>
-<h2 class="anchor anchorWithStickyNavbar_LWe7" id="added">Added<a href="https://docs.texterchat.com/changelog/2026/05/14/template-json-import#added" class="hash-link" aria-label="Direct link to Added" title="Direct link to Added">​</a></h2>
-<ul>
-<li><strong>Template JSON import</strong> — page at <a href="https://docs.texterchat.com/docs/templates-import-export">Templates Import / Export</a>: enter project ID, API key, and WhatsApp account ID; upload JSON (array of templates, a <code>templates</code> wrapper, or a single object); optional keep-names, suffix, and delay between creates; live log and per-phase summary. Old <code>/templates-import</code> URLs redirect here.</li>
-</ul>]]></content:encoded>
-            <category>feature</category>
-            <category>docs</category>
             <category>site</category>
         </item>
     </channel>
