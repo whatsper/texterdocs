@@ -81,6 +81,7 @@ ___
   send_video:
     type: notify
     media: https://storage.googleapis.com/mybucket/tutorial.mp4
+    mediaType: video
     caption: "Watch this short tutorial"
     filename: tutorial.mp4
     on_complete: after_video_menu
