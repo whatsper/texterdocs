@@ -68,7 +68,3 @@ Links to the Texter API docs and all supported CRM/third-party platform document
 :::tip
 Every function and node page includes multiple real-world YAML examples. If you see a pattern you need, copy the YAML directly into your bot.
 :::
-
-:::tip Ask AI
-In a hurry? Use **Ask AI** to ask a question in plain English — it answers from these docs and links you straight to the source page.
-:::

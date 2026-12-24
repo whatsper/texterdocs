@@ -30,13 +30,9 @@ There is no test suite and no linter configured in `package.json`. Build failure
 
 ### React customizations
 - [src/pages/index.tsx](src/pages/index.tsx), [src/pages/scenarios.tsx](src/pages/scenarios.tsx) — custom landing and scenario marketplace pages.
-- [src/components/AIChat/](src/components/AIChat/) — "Ask AI" right-docked chat panel. POSTs to an n8n webhook (`AI_CHAT_WEBHOOK_URL` → `customFields.aiChatWebhookUrl`) and consumes an SSE stream. OpenAI Responses API thread continuity via `previous_response_id` stored in `sessionStorage`. Contract: [_context/N8N-CHAT-WEBHOOK-CONTRACT.md](_context/N8N-CHAT-WEBHOOK-CONTRACT.md).
 - [src/components/GiscusComments/](src/components/GiscusComments/) — Giscus embed; configured via `GISCUS_*` env vars, setup notes in [_context/GISCUS-SETUP.md](_context/GISCUS-SETUP.md).
 - [src/theme/](src/theme/) — Docusaurus swizzled components. Prefer editing existing swizzles over creating new ones.
 - Analytics via `posthog-docusaurus`, search via `@easyops-cn/docusaurus-search-local` (indexes both `/docs` and `/changelog`), Mermaid diagrams enabled.
-
-### RAG build-time sync
-[scripts/build-rag.mjs](scripts/build-rag.mjs) runs in `prebuild`. It walks `docs/` + `src/data/scenarios.ts`, chunks on `##` headings, content-hashes each chunk, and incrementally upserts (or deletes) rows in Supabase `public.doc_chunks` (schema: [supabase/migrations/0001_doc_chunks.sql](supabase/migrations/0001_doc_chunks.sql)). Embeddings use `text-embedding-3-small` (1536 dim). The script skips cleanly unless `SUPABASE_URL` + `SUPABASE_SECRET_KEY` are set along with either `OPENAI_API_KEY` (direct) or `EMBED_WEBHOOK_URL` + `EMBED_WEBHOOK_SECRET` (route through the n8n "Texterdocs - Embeddings Proxy" workflow), so local `npm run build` without secrets still works. A `.rag-cache.json` file (gitignored, CI-cached via `actions/cache`) maps `chunkId → content_hash` to avoid re-embedding unchanged chunks.
 
 ## Working with docs
 
@@ -45,7 +41,6 @@ There is no test suite and no linter configured in `package.json`. Build failure
 - **Blog/changelog posts** cover only user-facing changes. Draft with the `changelog` skill, which summarizes commits since the last post in the project's established format.
 - **Before shipping**, the `release` skill runs the full checklist (typecheck, build, validate-scenarios, check-docs, preview screenshots) and prepares a GitHub Actions deploy dispatch. It does not actually deploy without confirmation.
 - Other docs skills: `check-docs` (frontmatter/link lint), `polish` (prose suggestions), `preview` (screenshot key pages), `cleanup` (dead files/exports).
-- **Changing chunker rules** (heading split, `MAX_CHUNK_CHARS`) or the embedding model in [scripts/build-rag.mjs](scripts/build-rag.mjs) → bump `CHUNKER_VERSION` so all `content_hash` values invalidate and the next build re-embeds everything intentionally.
 
 ## Conventions
 
