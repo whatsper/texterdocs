@@ -27,8 +27,6 @@ export interface MarkdownProps {
   hardBreaks?: boolean;
   /** Class applied to the default internal-link-aware `<a>` renderer. */
   linkClassName?: string;
-  /** Invoked when an internal link is clicked (e.g. to close a panel). */
-  onLinkClick?: () => void;
 }
 
 /**
@@ -42,7 +40,6 @@ export default function Markdown({
   remarkPlugins,
   hardBreaks = false,
   linkClassName,
-  onLinkClick,
 }: MarkdownProps): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   const siteBase = `${siteConfig.url}${siteConfig.baseUrl}`.replace(/\/$/, '');
@@ -58,7 +55,7 @@ export default function Markdown({
             ? href.slice(siteBase.length) || '/'
             : href;
           return (
-            <Link to={to} className={linkClassName} onClick={onLinkClick}>
+            <Link to={to} className={linkClassName}>
               {linkChildren}
             </Link>
           );
@@ -76,7 +73,7 @@ export default function Markdown({
       },
     };
     return {...defaults, ...components};
-  }, [siteBase, components, linkClassName, onLinkClick]);
+  }, [siteBase, components, linkClassName]);
 
   const plugins = useMemo(
     () => [remarkGfm, ...(remarkPlugins ?? [])],

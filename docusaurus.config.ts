@@ -21,7 +21,6 @@ const config: Config = {
   favicon: 'img/favicon.svg',
 
   customFields: {
-    aiChatWebhookUrl: process.env.AI_CHAT_WEBHOOK_URL ?? '',
     templateImportProxyUrl: process.env.TEMPLATE_IMPORT_PROXY_URL ?? '',
     unsubscribePhonesWebhookUrl: process.env.UNSUBSCRIBE_PHONES_WEBHOOK_URL ?? '',
     onboardAiBotWebhookUrl: process.env.ONBOARD_AI_BOT_WEBHOOK_URL ?? '',
