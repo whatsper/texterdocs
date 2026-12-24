@@ -13,6 +13,7 @@ ___
   <node_name>:
     type: notify
     media: <link_to_file>
+    mediaType: image
     caption: "<text_to_send_with_media>"
     filename: media.ext
     on_complete: <next_node>
@@ -35,6 +36,7 @@ ___
 - `on_complete` next node after complete
 
 ### optional params
+- `mediaType` type of media sent with `media`: `image` (default), `video`, or `audio`
 - `delay_complete_seconds` time in seconds to wait before the next node (integer, `1`–`60`). Files take time to be sent — strongly recommended, without it the next node may fire before the file is delivered
 - `caption` text to send with the media/doc (single string, use `\n` for new lines)
 - `filename` custom filename for the media/document
@@ -81,6 +83,7 @@ ___
   send_video:
     type: notify
     media: https://storage.googleapis.com/mybucket/tutorial.mp4
+    mediaType: video
     caption: "Watch this short tutorial"
     filename: tutorial.mp4
     on_complete: after_video_menu
